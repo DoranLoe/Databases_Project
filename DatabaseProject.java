@@ -11,13 +11,14 @@
 
 public class DatabaseProject {
 	private String str;// string will serve as the contents of our file prior to the file's creation which is handled in a different class.
-	boolean addsTables, fillsUpgradeTables, fillsGirlsTable;
+	private boolean addsTables, fillsUpgradeTables, fillsTextTables;
 	
 	public static void main (String[] args) {
 		IO.println("Testing Time!");
 		DatabaseProject test = new DatabaseProject();
-		//test.createTables();
+		test.createTables();
 		test.fillUpgradeTables();
+		test.fillTextTables();
 		test.createFile();
 	}
 	
@@ -26,6 +27,7 @@ public class DatabaseProject {
 		str = "";	
 		addsTables = false;
 		fillsUpgradeTables = false;
+		fillsTextTables = false;
 	}
 	
 	
@@ -44,15 +46,41 @@ public class DatabaseProject {
 		// stores what's currently in your inventory so that queries can use that to recommend things.
 		temp ="";
 		
+		/*temp = 	"CREATE TABLE IF NOT EXISTS in_inv ("+
+				"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
+				"\nitem TEXT NOT NULL,"+
+				"\namount INTEGER"+
+				"\n);\n";*/ //So this should be the right way of doing it, but it's more complicated and needs inserts. I don't know, I'm going back and forth on this.
+		
 		temp = "CREATE TABLE IF NOT EXISTS in_inv ("+
 			"\nprism_cores INTEGER,"+
 			"\nprism_orbs INTEGER,"+
 			"\nprism_gems INTEGER,"+
 			"\nprism_stones INTEGER,"+
-			"\nelemental_cores INTEGER,"+
-			"\nelemental_orbs INTEGER,"+
-			"\nelemental_gems INTEGER,"+
-			"\nelemental_stones INTEGER,"+
+			"\nfire_cores INTEGER,"+
+			"\nfire_orbs INTEGER,"+
+			"\nfire_gems INTEGER,"+
+			"\nfire_stones INTEGER,"+
+			"\nwater_cores INTEGER,"+
+			"\nwater_orbs INTEGER,"+
+			"\nwater_gems INTEGER,"+
+			"\nwater_stones INTEGER,"+
+			"\nforest_cores INTEGER,"+
+			"\nforest_orbs INTEGER,"+
+			"\nforest_gems INTEGER,"+
+			"\nforest_stones INTEGER,"+
+			"\nlight_cores INTEGER,"+
+			"\nlight_orbs INTEGER,"+
+			"\nlight_gems INTEGER,"+
+			"\nlight_stones INTEGER,"+
+			"\ndark_cores INTEGER,"+
+			"\ndark_orbs INTEGER,"+
+			"\ndark_gems INTEGER,"+
+			"\ndark_stones INTEGER,"+
+			"\nvoid_cores INTEGER,"+
+			"\nvoid_orbs INTEGER,"+
+			"\nvoid_gems INTEGER,"+
+			"\nvoid_stones INTEGER,"+
 			"\ngrimoires INTEGER,"+
 			"\ncodexes INTEGER,"+
 			"\nscrolls INTEGER,"+
@@ -61,7 +89,7 @@ public class DatabaseProject {
 			"\nheart_sand_small INTEGER"+
 			"\n);\n";
 		
-		str = temp+str;
+		str = temp+"\n"+str;
 		
 		//creates the heartphial lvl upgrades table
 		// increasing heartphial level requires gaining or spending heart sand on the character.
@@ -73,18 +101,18 @@ public class DatabaseProject {
 			"\nhs_needed INTEGER"+
 			"\n);\n";
 		
-		str = temp+str;
+		str = temp+"\n"+str;
 		
 		//creates the XP lvl upgrades table
 		// increasing xp level requires gaining or spending xp points on the character.
 		temp ="";
 		
-		temp = "CREATE TABLE IF NOT EXISTS xp_table ("+
+		temp = "CREATE TABLE IF NOT EXISTS xp_lvl ("+
 			"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
 			"\nxp_needed INTEGER"+
 			"\n);\n";
 		
-		str = temp+str;
+		str = temp+"\n"+str;
 		
 		// creates the book lvl upgrades table 
 		// increasing skill level requires three componants: scrolls, codexes, and grimoires.
@@ -98,7 +126,7 @@ public class DatabaseProject {
 			"\nscrolls INTEGER"+
 			"\n);\n";
 		
-		str = temp+str;
+		str = temp+"\n"+str;
 		
 		// creates the magic lvl upgrades table
 		// increasing magic lvl requires several upgrade components, including prism shard, gems, orbs, and cores, as well as elemental shards, gem, orbs, and cores.
@@ -117,7 +145,7 @@ public class DatabaseProject {
 			"\nelemental_shards INTEGER"+
 			"\n);\n";
 		
-		str = temp+str;
+		str = temp+"\n"+str;
 		
 		// creates the roles_table
 		//only really useful as to reduce input anomallies
@@ -128,7 +156,7 @@ public class DatabaseProject {
 			"\nrole TEXT NOT NULL"+
 			"\n);\n";
 		
-		str = temp+str;
+		str = temp+"\n"+str;
 		
 		// creates the elements_table
 		//only really useful as to reduce input anomallies
@@ -139,9 +167,9 @@ public class DatabaseProject {
 			"\nelement TEXT NOT NULL"+
 			"\n);\n";
 		
-		str = temp+str;
+		str = temp+"\n"+str;
 		
-		// creates the sources_table
+		// creates the source_table
 		//only really useful as to reduce input anomallies
 		temp ="";
 		
@@ -150,7 +178,7 @@ public class DatabaseProject {
 			"\nsource TEXT NOT NULL"+
 			"\n);\n";
 		
-		str = temp+str;
+		str = temp+"\n"+str;
 		
 		//creates the magical_girl_table
 		// magical girls have names and sources for the purposes of this project. I could store more data like wishes, witches, etc. but those aren't relevant here yet.
@@ -159,10 +187,10 @@ public class DatabaseProject {
 		temp = "CREATE TABLE IF NOT EXISTS magical_girl_table ("+
 			"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
 			"\nname TEXT NOT NULL,"+
-			"\nsource INTEGER FORIEGN KEY REFERENCES source_table,"+
+			"\nsource INTEGER FORIEGN KEY REFERENCES source_table(id),"+
 			"\n);\n";
 			
-		str= temp+str;
+		str = temp+"\n"+str;
 		
 		// creates the kiokus table
 		// the characters have names, Kioku names, roles, elements, and 4-5 different forms of level
@@ -172,22 +200,22 @@ public class DatabaseProject {
 		temp=temp+"CREATE TABLE IF NOT EXISTS kiokus ("+
 			"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
 			"\nkioku_name TEXT NOT NULL,"+
-			"\nmagical_girl INTEGER FORIEGN KEY REFERENCES magical_girl_table,"+
-			"\nrole INTEGER FOREIGN KEY REFERENCES roles_table,"+
-			"\nelement INTEGER FORIEGN KEY REFERENCES elements_table,"+
-			"\nmagic_level INTEGER FOREIGN KEY REFERENCES mg_lvl,"+
-			"\nskill_level INTEGER FOREIGN KEY REFERENCES book_lvl,"+
-			"\nexperience_level INTEGER FOREIGN KEY REFERENCES xp_lvl,"+
-			"\nheart_phial_level INTEGER FOREIGN KEY REFERENCES hrt_lvl,"+
+			"\nmagical_girl INTEGER FORIEGN KEY REFERENCES magical_girl_table (id),"+
+			"\nrole INTEGER FOREIGN KEY REFERENCES roles_table(id),"+
+			"\nelement INTEGER FORIEGN KEY REFERENCES elements_table(id),"+
+			"\nmagic_level INTEGER FOREIGN KEY REFERENCES mg_lvl(id),"+
+			"\nskill_level INTEGER FOREIGN KEY REFERENCES book_lvl(id),"+
+			"\nexperience_level INTEGER FOREIGN KEY REFERENCES xp_lvl(id),"+
+			"\nheart_phial_level INTEGER FOREIGN KEY REFERENCES hrt_lvl(id),"+
 			"\nascension INTEGER,"+
 			"\nobtained_date DATE,"+
 			"\nrelease_date DATE"+
 			"\n);\n";
 		
-		str = temp+"n"+str;
+		str = temp+"\n"+str;
 	}
 	
-	private void fillUpgradeTables() //unfinished
+	private void fillUpgradeTables()
 	{
 		if(fillsUpgradeTables)
 			return;
@@ -238,7 +266,7 @@ public class DatabaseProject {
 		int xpA =20; // amount of xp needed to go up to next level
 		int xpB =10; // increase in xp needed, 
 		
-		for (int i=2; i<=100; i++)// change later, levels go above 100 now.
+		for (int i=2; i<=160; i++)// change later, levels go above 100 now.
 		{
 			xpA += xpB;
 			temp=	"INSERT INTO xp_lvl VALUES("+xpA+");\n";
@@ -251,7 +279,34 @@ public class DatabaseProject {
 			else if (i==69) xpB= 365;// why the decrease? was 390 before this
 			else if (i==70) xpB= 500; //WHY??
 			else if (i<99) xpB+=10;
-			else xpB = 800;
+			else if (i==99)xpB = 800;// a little hitch in an otherwise stable pattern
+			else if (i<120) xpB+=10;
+			else if (i==120) xpB = 20900;// another sudden jump
+			else if (i==121) xpB = 1020;// a lower amount so it doesn't increase as fast
+			else if (i<125) xpB+= 20;
+			else if (i==125) xpB= 11080;
+			else if (i==126) xpB= 1100;
+			else if (i<130) xpB+= 30;
+			else if (i==130) xpB= 16190;
+			else if (i==131) xpB=1210;
+			else if (i<135) xpB+= 40;
+			else if (i==135) xpB= 21330;
+			else if (i==136) xpB= 1350;
+			else if (i<140) xpB+= 50;
+			else if (i==140) xpB= 1660;
+			else if (i==141) xpB= 1660;
+			else if (i<145) xpB-= 10; // I guess we're slowing the increase now
+			else if (i==145) xpB= 1770;
+			else if (i==146) xpB= 1760;
+			else if (i<149) xpB-= 10;
+			else if (i==149) xpB =1720;
+			else if (i==150||i==151) xpB =1870;
+			else if (i==152) xpB = 1850;
+			else if (i<155) xpB-= 10;
+			else if (i==155 || i==156) xpB =1980;
+			else if (i==157) xpB-= 20;
+			else if (i<160) xpB-= 10;
+			else xpB=0;
 		}
 		
 		//fillout the hrt_lvl table
@@ -267,7 +322,7 @@ public class DatabaseProject {
 		
 	}
 	
-	private void fillmg_table()// what the fudge still needs levels 120-150
+	private void fillmg_table()
 	{
 		String temp = "";
 		
@@ -276,24 +331,31 @@ public class DatabaseProject {
 		// data from https://docs.google.com/spreadsheets/d/e/2PACX-1vSmMCjLn52tBVzDa-iaHhIGxpANKJUcRiB3yqkZSSUwYmOaH5-hvxCx4xjIMDm0GOUO7pdXDHCoA8zF/pubhtml#gid=1316531278
 		// But I only have data for the first 130 levels.
 		// I'll have to fill out some more on my own.
-		for (int i =2; i<=130;i++) // my table is one off of theirs, but I can use their numbers here by off settign the loop
+		for (int i =2; i<=140;i++) // my table is one off of theirs, but I can use their numbers here by off settign the loop
 		{
 			int pc = 0; // prism_cores. I don't have the info on the levels that use them. will have to find that.
 			int po = 	(i==60)? 1://prism_orbs, one at 59,89,110-127 two at 128,129, unknown beyond.
 						(i==90)? 1:
-						(i>=111 && i<=128)? 1:
-						(i>128)? 2:0 ;
+						(i>=111 && i<129)? 1:
+						(i>=129 && i<137)? 2:
+						(i>=137)? 3:0;
 						
 			int pg = 	(i<31)? 0: //prism_gems
 						(i<90)? ((i-13)/15)*5: // why couldn't this pattern just keep?
 						(i<106)? 25:(i<=120)? 30:
 						(i<125)? 60:
-						(i<129)? 90:120; 
+						(i<129)? 90:
+						(i<134)? 120: 
+						(i<137)? 160: 
+						(i<139)? 180:200; 
 						
 			int ps =	(i<30)? 50://prism stones
 						(i<121)? (i-1)/30*100:
 						(i<125)? 400:
-						(i<129)? 500:700;
+						(i<129)? 500:
+						(i<131)? 700:
+						(i<134)? 800:
+						(i<137)? 1000: 1200;
 			
 			//the elemental ones all are needed on the same levels. an observation I wish I made earlier
 			
@@ -333,7 +395,9 @@ public class DatabaseProject {
 				case 63: case 69:
 				case 57: es=30; eg=10; break;
 				
-				case 60: es =50; eg=30; break;
+				case 60: eg=30;
+				case 123:
+				case 121: es =50; break;
 				
 				case 87: case 81: eo=1; //no break
 				case 75: es=35; eg=15; break;
@@ -341,12 +405,34 @@ public class DatabaseProject {
 				case 105:
 				case 99: es=40; eg=20; eo=2; break;
 				
-				case 117: case 120:
+				case 117: case 120: case 122:
 				case 111: es=50; eg=30; eo=3; break;
+				
+				case 124: es=50; eg=35; eo=3; ec=1; pc=1; break;
+				
+				case 128: eg+=5; ec+=1;
+				case 126: eg+=40; eo+=4; ec+=1; pc-=1;// using += and -+ for more flexability
+				case 127: pc+=1;
+				case 125: es+=60; break;
 				
 				case 114: es=20; eg=10; eo=3; break;
 				
-				default: eg=0; es=0; eo=0;
+				case 130: eg+=50; eo+=4; ec+=2; pc+=1;
+				case 129: es+=80; break;
+				
+				case 133: 
+				case 131: eg+=50; eo+=4; ec-=2; pc+=1;
+				case 134:
+				case 132: es=100; ec +=2; break;
+				
+				case 140: eg+=10;
+				case 139: es+=40; pc+=1;
+				case 138: eo+=1; ec+=3; 
+				case 137: eg+=10;
+				case 135: eg+=50; eo+=5; pc+=1; ec-=2;
+				case 136: es+=120; ec+=2; break;
+				
+				default: eg=0; es=0; eo=0; pc=0;
 			}
 						
 			temp = "INSERT INTO mg_lvl \nVALUES("+
@@ -361,6 +447,43 @@ public class DatabaseProject {
 					");\n";
 			str = str+temp;
 		}
+	}
+	
+	private void fillTextTables()
+	{
+		if (fillsTextTables)
+			return;
+		fillsTextTables=true;
+		
+		// Okay, we need to fill the sources table, the elements table, and the roles table.
+		
+		//first lets do elements, there's only six
+		str = str+	"\nINSERT INTO elements_table VALUES (\"fire\");"+
+					"\nINSERT INTO elements_table VALUES (\"water\");"+
+					"\nINSERT INTO elements_table VALUES (\"forest\");"+
+					"\nINSERT INTO elements_table VALUES (\"light\");"+
+					"\nINSERT INTO elements_table VALUES (\"dark\");"+
+					"\nINSERT INTO elements_table VALUES (\"void\");";
+					
+		//good, now lets do the roles
+		str = str+	"\nINSERT INTO roles_table VALUES (\"attacker\");"+
+					"\nINSERT INTO roles_table VALUES (\"breaker\");"+
+					"\nINSERT INTO roles_table VALUES (\"buffer\");"+
+					"\nINSERT INTO roles_table VALUES (\"debuffer\");"+
+					"\nINSERT INTO roles_table VALUES (\"healer\");"+
+					"\nINSERT INTO roles_table VALUES (\"defender\");";
+					
+		//and now the sources
+		str = str+	"\nINSERT INTO source_table VALUES (\"Madoka Magica\");"+
+					"\nINSERT INTO source_table VALUES (\"Magia Record\");"+
+					"\nINSERT INTO source_table VALUES (\"Kazumi Magica\");"+
+					"\nINSERT INTO source_table VALUES (\"Oriko Magica\");"+
+					"\nINSERT INTO source_table VALUES (\"Suzune Magica\");"+
+					"\nINSERT INTO source_table VALUES (\"Sorana Magica\");"+
+					"\nINSERT INTO source_table VALUES (\"Crossovers\");";		
+					
+		//If I decide to change in_inv's layout, I'll change it here.	
+		
 	}
 	
 	private void updateInventory()//unfinished
