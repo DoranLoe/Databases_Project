@@ -1,0 +1,11 @@
+use exedradata;
+DROP TABLE IF EXISTS kiokus;
+DROP TABLE IF EXISTS magical_girl_table;
+DROP TABLE IF EXISTS source_table;
+DROP TABLE IF EXISTS elements_table;
+DROP TABLE IF EXISTS roles_table;
+DROP TABLE IF EXISTS mg_lvl;
+DROP TABLE IF EXISTS book_lvl;
+DROP TABLE IF EXISTS xp_lvl;
+DROP TABLE IF EXISTS hrt_lvl;
+DROP TABLE IF EXISTS in_inv;

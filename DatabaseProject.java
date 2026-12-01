@@ -11,29 +11,34 @@
 
 public class DatabaseProject {
 	private String str;// string will serve as the contents of our file prior to the file's creation which is handled in a different class.
-	private boolean addsTables, fillsUpgradeTables, fillsTextTables;
+	private boolean addsTables, fillsUpgradeTables, fillsTextTables, createsDatabase;
 	
 	public static void main (String[] args) {
 		IO.println("Testing Time!");
 		DatabaseProject test = new DatabaseProject();
-		test.createTables();
-		test.fillUpgradeTables();
-		test.fillTextTables();
+		//test.init();
+		//test.createTables();
+		//test.fillUpgradeTables();
+		//test.fillTextTables();
+		test.addMagicalGirl("Felicia Mitsuki", "magia record");
+		test.addKioku("Ultra Great Big Hammer", "Felicia Mitsuki", 4, 5);
+		test.updateKiokuLevels("Ultra Great Big Hammer", 130,10,143,24,5);
 		test.createFile();
 	}
 	
-	private void init() // initializes all values needed to make things here work.
+	public void init() // initializes all values needed to make things here work.
 	{
-		str = "";	
+		str = "\n";	
 		addsTables = false;
 		fillsUpgradeTables = false;
 		fillsTextTables = false;
+		createsDatabase = false;
 	}
 	
 	
 	//create methods
 	
-	private void createTables()
+	public void createTables()
 	{
 		//We don't know what is in str yet so we need to add to the beginning of it and not interfere with anything after. So large portions of this section maybe backwards?
 		//but first, no need to put this in the file multiple times.
@@ -42,9 +47,11 @@ public class DatabaseProject {
 		addsTables = true;
 		String temp ="";
 		
+		createKiokuTable();
+		createInInvTable();
+		
 		//creates the in_inv table
 		// stores what's currently in your inventory so that queries can use that to recommend things.
-		temp ="";
 		
 		/*temp = 	"CREATE TABLE IF NOT EXISTS in_inv ("+
 				"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
@@ -53,6 +60,7 @@ public class DatabaseProject {
 				"\n);\n";*/ //So this should be the right way of doing it, but it's more complicated and needs inserts. I don't know, I'm going back and forth on this.
 		
 		temp = "CREATE TABLE IF NOT EXISTS in_inv ("+
+			"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
 			"\nprism_cores INTEGER,"+
 			"\nprism_orbs INTEGER,"+
 			"\nprism_gems INTEGER,"+
@@ -96,7 +104,7 @@ public class DatabaseProject {
 		//anyways I'm naming this hrt_lvl because hrt can be read as a shortening for heart and because I think it's funny.
 		temp ="";
 		
-		temp = "CREATE TABLE IF NOT EXISTS hrt_table ("+
+		temp = "CREATE TABLE IF NOT EXISTS hrt_lvl ("+
 			"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
 			"\nhs_needed INTEGER"+
 			"\n);\n";
@@ -138,11 +146,11 @@ public class DatabaseProject {
 			"\nprism_cores INTEGER,"+
 			"\nprism_orbs INTEGER,"+
 			"\nprism_gems INTEGER,"+
-			"\nprism_shards INTEGER,"+
+			"\nprism_stones INTEGER,"+
 			"\nelemental_cores INTEGER,"+
 			"\nelemental_orbs INTEGER,"+
 			"\nelemental_gems INTEGER,"+
-			"\nelemental_shards INTEGER"+
+			"\nelemental_stones INTEGER"+
 			"\n);\n";
 		
 		str = temp+"\n"+str;
@@ -169,6 +177,8 @@ public class DatabaseProject {
 		
 		str = temp+"\n"+str;
 		
+		createMagicalGirlTable();
+		
 		// creates the source_table
 		//only really useful as to reduce input anomallies
 		temp ="";
@@ -179,43 +189,108 @@ public class DatabaseProject {
 			"\n);\n";
 		
 		str = temp+"\n"+str;
-		
-		//creates the magical_girl_table
-		// magical girls have names and sources for the purposes of this project. I could store more data like wishes, witches, etc. but those aren't relevant here yet.
-		temp ="";
-		
-		temp = "CREATE TABLE IF NOT EXISTS magical_girl_table ("+
-			"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
-			"\nname TEXT NOT NULL,"+
-			"\nsource INTEGER FORIEGN KEY REFERENCES source_table(id),"+
-			"\n);\n";
-			
-		str = temp+"\n"+str;
-		
+	}
+	
+	public void createDatabase()
+	{
+		createsDatabase = true; // when file gets made, it will add "use exedradata" at the top, unless this is true, then it will create database exedradata, then use it.
+		init();
+		createTables();
+		fillUpgradeTables();
+		fillTextTables();
+	}
+	//seperating some tables into their own methods so I can move them easier.
+	
+	private void createKiokuTable()
+	{
 		// creates the kiokus table
 		// the characters have names, Kioku names, roles, elements, and 4-5 different forms of level
 		// str = 	""+str;
-		temp ="";
+		String temp ="";
 		
 		temp=temp+"CREATE TABLE IF NOT EXISTS kiokus ("+
 			"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
 			"\nkioku_name TEXT NOT NULL,"+
-			"\nmagical_girl INTEGER FORIEGN KEY REFERENCES magical_girl_table (id),"+
-			"\nrole INTEGER FOREIGN KEY REFERENCES roles_table(id),"+
-			"\nelement INTEGER FORIEGN KEY REFERENCES elements_table(id),"+
-			"\nmagic_level INTEGER FOREIGN KEY REFERENCES mg_lvl(id),"+
-			"\nskill_level INTEGER FOREIGN KEY REFERENCES book_lvl(id),"+
-			"\nexperience_level INTEGER FOREIGN KEY REFERENCES xp_lvl(id),"+
-			"\nheart_phial_level INTEGER FOREIGN KEY REFERENCES hrt_lvl(id),"+
+			"\nmagical_girl_id INTEGER,"+
+			"\nrole_id INTEGER,"+
+			"\nelement_id INTEGER,"+
+			"\nmagic_level INTEGER,"+
+			"\nskill_level INTEGER,"+
+			"\nexperience_level INTEGER,"+
+			"\nheart_phial_level INTEGER,"+
 			"\nascension INTEGER,"+
-			"\nobtained_date DATE,"+
-			"\nrelease_date DATE"+
+			//"\nobtained_date DATE,"+ We can use the id as obtain order.
+			"\nFOREIGN KEY (magical_girl_id) REFERENCES magical_girl_table(id),"+
+			"\nFOREIGN KEY (role_id) REFERENCES roles_table(id),"+
+			"\nFOREIGN KEY (element_id) REFERENCES elements_table(id),"+
+			"\nFOREIGN KEY (magic_level) REFERENCES mg_lvl(id),"+
+			"\nFOREIGN KEY (skill_level) REFERENCES book_lvl(id),"+
+			"\nFOREIGN KEY (experience_level) REFERENCES xp_lvl(id),"+
+			"\nFOREIGN KEY (heart_phial_level) REFERENCES hrt_lvl(id)"+
+			//"\nrelease_date DATE"+ removed for simplicity
+			"\n);\n";
+		
+		str = temp+"\n"+str;
+	}
+	private void createMagicalGirlTable()
+	{
+		//creates the magical_girl_table
+		// magical girls have names and sources for the purposes of this project. I could store more data like wishes, witches, etc. but those aren't relevant here yet.
+		String temp ="";
+		
+		temp = "CREATE TABLE IF NOT EXISTS magical_girl_table ("+
+			"\nid INTEGER AUTO_INCREMENT PRIMARY KEY,"+
+			"\nname TEXT NOT NULL,"+
+			"\nsource_id INTEGER,"+
+			"\nFOREIGN KEY (source_id) REFERENCES source_table(id)"+
+			"\n);\n";
+			
+		str = temp+"\n"+str;
+	}
+	private void createInInvTable()
+	{
+		String temp = 
+			"CREATE TABLE IF NOT EXISTS in_inv ("+
+			"\nprism_cores INTEGER,"+
+			"\nprism_orbs INTEGER,"+
+			"\nprism_gems INTEGER,"+
+			"\nprism_stones INTEGER,"+
+			"\nfire_cores INTEGER,"+
+			"\nfire_orbs INTEGER,"+
+			"\nfire_gems INTEGER,"+
+			"\nfire_stones INTEGER,"+
+			"\nwater_cores INTEGER,"+
+			"\nwater_orbs INTEGER,"+
+			"\nwater_gems INTEGER,"+
+			"\nwater_stones INTEGER,"+
+			"\nforest_cores INTEGER,"+
+			"\nforest_orbs INTEGER,"+
+			"\nforest_gems INTEGER,"+
+			"\nforest_stones INTEGER,"+
+			"\nlight_cores INTEGER,"+
+			"\nlight_orbs INTEGER,"+
+			"\nlight_gems INTEGER,"+
+			"\nlight_stones INTEGER,"+
+			"\ndark_cores INTEGER,"+
+			"\ndark_orbs INTEGER,"+
+			"\ndark_gems INTEGER,"+
+			"\ndark_stones INTEGER,"+
+			"\nvoid_cores INTEGER,"+
+			"\nvoid_orbs INTEGER,"+
+			"\nvoid_gems INTEGER,"+
+			"\nvoid_stones INTEGER,"+
+			"\ngrimoires INTEGER,"+
+			"\ncodexes INTEGER,"+
+			"\nscrolls INTEGER,"+
+			"\nxp INTEGER,"+
+			"\nheart_sand_large INTEGER,"+
+			"\nheart_sand_small INTEGER"+
 			"\n);\n";
 		
 		str = temp+"\n"+str;
 	}
 	
-	private void fillUpgradeTables()
+	public void fillUpgradeTables()
 	{
 		if(fillsUpgradeTables)
 			return;
@@ -253,11 +328,13 @@ public class DatabaseProject {
 						(i<8)? (i-5)*2 +3:
 						(i==8)? 10:12;
 			
-			temp = 	"INSERT INTO book_lvl VALUES("+
+			temp = 	"INSERT INTO book_lvl (scrolls, codexes, grimoires)VALUES("+
 					scrll+","+
 					cdx+","+
 					gmr+");\n";
 			str = str+ temp;
+			str = str+"INSERT INTO book_lvl (scrolls, codexes, grimoires)VALUES("+
+					"0,0,0);\n";//empty entry at end since at max level, you don't need anymore materials,
 		}
 		
 		
@@ -269,7 +346,7 @@ public class DatabaseProject {
 		for (int i=2; i<=160; i++)// change later, levels go above 100 now.
 		{
 			xpA += xpB;
-			temp=	"INSERT INTO xp_lvl VALUES("+xpA+");\n";
+			temp=	"INSERT INTO xp_lvl (xp_needed) VALUES("+xpA+");\n";
 			str = str+temp;
 			if (i<14) xpB+= ((i-1)/2%2 ==0)? 2:3; //For the first 14 levels xpB increases every level by 2 or 3, alternating every two levels after the first.
 			else if (i==14) xpB =100; //suddenly jumps to 100
@@ -308,7 +385,7 @@ public class DatabaseProject {
 			else if (i<160) xpB-= 10;
 			else xpB=0;
 		}
-		
+		str = str + "INSERT INTO xp_lvl (xp_needed) VALUES(0);\n";//end level
 		//fillout the hrt_lvl table
 		// theres 50 levels to these ones. unfortunately each level has it's own cost in an increasing amount. I can do something somewhat clever here.
 		temp ="";
@@ -316,9 +393,10 @@ public class DatabaseProject {
 		for (int i=2; i<=50; i++)
 		{
 			hrtA += ((100*(i-2))+50); //and tadaa! we have a summation.
-			temp=	"INSERT INTO hrt_lvl VALUES("+hrtA+");\n";
+			temp=	"INSERT INTO hrt_lvl (hs_needed) VALUES("+hrtA+");\n";
 			str = str+temp;
 		}
+		str = str + "INSERT INTO hrt_lvl (hs_needed) VALUES(0);\n";//end level
 		
 	}
 	
@@ -349,7 +427,8 @@ public class DatabaseProject {
 						(i<137)? 160: 
 						(i<139)? 180:200; 
 						
-			int ps =	(i<30)? 50://prism stones
+			int ps =	(i==1)? 0://prism stones
+						(i<30)? 50:
 						(i<121)? (i-1)/30*100:
 						(i<125)? 400:
 						(i<129)? 500:
@@ -435,7 +514,7 @@ public class DatabaseProject {
 				default: eg=0; es=0; eo=0; pc=0;
 			}
 						
-			temp = "INSERT INTO mg_lvl \nVALUES("+
+			temp = "INSERT INTO mg_lvl (prism_cores, prism_orbs, prism_gems, prism_stones, elemental_cores, elemental_orbs, elemental_gems, elemental_stones) \nVALUES("+
 					""+pc+","+//prism_cores, first 130 doesn't use them
 					""+po+","+
 					""+pg+","+
@@ -447,9 +526,12 @@ public class DatabaseProject {
 					");\n";
 			str = str+temp;
 		}
+		
+		str = str + "INSERT INTO mg_lvl (prism_cores, prism_orbs, prism_gems, prism_stones, elemental_cores, elemental_orbs, elemental_gems, elemental_stones) \nVALUES("+
+					"0,0,0,0,0,0,0,0);\n"; //at max level, you don't need any more. and since these are the level the characters are at, you need an entry for max level.
 	}
 	
-	private void fillTextTables()
+	public void fillTextTables()
 	{
 		if (fillsTextTables)
 			return;
@@ -458,45 +540,224 @@ public class DatabaseProject {
 		// Okay, we need to fill the sources table, the elements table, and the roles table.
 		
 		//first lets do elements, there's only six
-		str = str+	"\nINSERT INTO elements_table VALUES (\"fire\");"+
-					"\nINSERT INTO elements_table VALUES (\"water\");"+
-					"\nINSERT INTO elements_table VALUES (\"forest\");"+
-					"\nINSERT INTO elements_table VALUES (\"light\");"+
-					"\nINSERT INTO elements_table VALUES (\"dark\");"+
-					"\nINSERT INTO elements_table VALUES (\"void\");";
+		str = str+	"\nINSERT INTO elements_table(element) VALUES (\"fire\");"+
+					"\nINSERT INTO elements_table(element) VALUES (\"water\");"+
+					"\nINSERT INTO elements_table(element) VALUES (\"forest\");"+
+					"\nINSERT INTO elements_table(element) VALUES (\"light\");"+
+					"\nINSERT INTO elements_table(element) VALUES (\"dark\");"+
+					"\nINSERT INTO elements_table(element) VALUES (\"void\");\n";
 					
 		//good, now lets do the roles
-		str = str+	"\nINSERT INTO roles_table VALUES (\"attacker\");"+
-					"\nINSERT INTO roles_table VALUES (\"breaker\");"+
-					"\nINSERT INTO roles_table VALUES (\"buffer\");"+
-					"\nINSERT INTO roles_table VALUES (\"debuffer\");"+
-					"\nINSERT INTO roles_table VALUES (\"healer\");"+
-					"\nINSERT INTO roles_table VALUES (\"defender\");";
+		str = str+	"\nINSERT INTO roles_table(role) VALUES (\"attacker\");"+
+					"\nINSERT INTO roles_table(role) VALUES (\"breaker\");"+
+					"\nINSERT INTO roles_table(role) VALUES (\"buffer\");"+
+					"\nINSERT INTO roles_table(role) VALUES (\"debuffer\");"+
+					"\nINSERT INTO roles_table(role) VALUES (\"healer\");"+
+					"\nINSERT INTO roles_table(role) VALUES (\"defender\");\n";
 					
 		//and now the sources
-		str = str+	"\nINSERT INTO source_table VALUES (\"Madoka Magica\");"+
-					"\nINSERT INTO source_table VALUES (\"Magia Record\");"+
-					"\nINSERT INTO source_table VALUES (\"Kazumi Magica\");"+
-					"\nINSERT INTO source_table VALUES (\"Oriko Magica\");"+
-					"\nINSERT INTO source_table VALUES (\"Suzune Magica\");"+
-					"\nINSERT INTO source_table VALUES (\"Sorana Magica\");"+
-					"\nINSERT INTO source_table VALUES (\"Crossovers\");";		
+		str = str+	"\nINSERT INTO source_table(source) VALUES (\"Madoka Magica\");"+
+					"\nINSERT INTO source_table(source) VALUES (\"Magia Record\");"+
+					"\nINSERT INTO source_table(source) VALUES (\"Kazumi Magica\");"+
+					"\nINSERT INTO source_table(source) VALUES (\"Oriko Magica\");"+
+					"\nINSERT INTO source_table(source) VALUES (\"Suzune Magica\");"+
+					"\nINSERT INTO source_table(source) VALUES (\"Sorana Magica\");"+
+					"\nINSERT INTO source_table(source) VALUES (\"Crossovers\");\n";		
 					
 		//If I decide to change in_inv's layout, I'll change it here.	
 		
 	}
 	
-	private void updateInventory()//unfinished
+	//add and update methods
+	public void addKioku(String name, int mgID, int role, int element) // looked at https://www.w3schools.com/sql/sql_dates.asp to remember how dates work
+	{
+		if (!name.matches("[\\w\\s]+")) // ensuring no injection by only allowing letters and spaces.
+		{
+			IO.println("Invalid Name");
+			return;
+		}
+		/*if (dateYear<1000 ||dateYear>9999 || dateMonth<1 ||dateMonth>12|| dateDay<1|| dateDay>31)
+		{
+			IO.println("Invalid Date");
+			return;
+		}*/
+		str = str+ "INSERT INTO kiokus (kioku_name, magical_girl_id, role_id, element_id, magic_level, skill_level, experience_level, heart_phial_level, ascension) VALUES ("+
+					"\n\""+name.trim()+"\","+
+					"\n"+mgID+","+
+					"\n"+role+","+
+					"\n"+element+","+
+					"\n1,\n1,\n1,\n1,\n1"; // we assume the girl is gotten at base level. we will have an upgrade method later.
+					/*"\n'"+dateYear;
+		str = (dateMonth <10)?	str+"-0"+dateMonth : str+"-"+dateMonth;
+		str = (dateDay <10)?	str+"-0"+dateDay+"'," : str+"-"+dateDay+"'";*/ //We don't need the date.
+		str = str +"\n);\n";
+	}
+	public void addKioku(String name, String mgName, int role, int element) // alternative version using the magical girl names instead of id since their id may not be readily available
+	{
+		if (!name.matches("[\\w\\s]+")) // ensuring no injection by only allowing letters and spaces.
+		{
+			IO.println("Invalid Name");
+			return;
+		}
+		/*if (dateYear<1000 ||dateYear>9999 || dateMonth<1 ||dateMonth>12|| dateDay<1|| dateDay>31)
+		{
+			IO.println("Invalid Date");
+			return;
+		}*/
+		str = str+ "INSERT INTO kiokus (kioku_name, magical_girl_id, role_id, element_id, magic_level, skill_level, experience_level,heart_phial_level, ascension) VALUES ("+
+					"\n\""+name.trim()+"\","+
+					"\n(SELECT id FROM magical_girl_table WHERE name = \""+mgName+"\"),"+
+					"\n"+role+","+
+					"\n"+element+","+
+					"\n1,\n1,\n1,\n1,\n1";
+					/*"\n'"+dateYear;
+		str = (dateMonth <10)?	str+"-0"+dateMonth : str+"-"+dateMonth;
+		str = (dateDay <10)?	str+"-0"+dateDay+"'," : str+"-"+dateDay+"'";*/
+		str = str +"\n);\n";
+	}
+	
+	public void addMagicalGirl(String name, int sourceID)
+	{
+		if (!name.matches("[\\w\\s]+")) // ensuring no injection by only allowing letters and spaces.
+		{
+			IO.println("Invalid Name");
+			return;
+		}
+		str = str+ "INSERT INTO magical_girl_table (name, source_id) VALUES("+
+					"\n\""+name.trim()+"\","+
+					"\n"+sourceID+"\n);\n";
+	}
+	public void addMagicalGirl(String name, String source)
+	{
+		switch(source.trim().toLowerCase())
+		{
+			case "madoka magica":	addMagicalGirl(name, 1); break;
+			case "magia record":	addMagicalGirl(name, 2); break;
+			case "kazumi magica":	addMagicalGirl(name, 3); break;
+			case "oriko magica":	addMagicalGirl(name, 4); break;
+			case "suzune magica":	addMagicalGirl(name, 5); break;
+			case "sorana magica":	addMagicalGirl(name, 6); break;
+			case "crossover":		addMagicalGirl(name, 7); break;
+			default: IO.println("Source not recognized\ntry using sourceID");
+		}
+	}
+	
+	public void updateInventory(int[] itemAmounts)//consider doing more
+	{
+		if (itemAmounts.length!= 34)
+			throw new IllegalArgumentException("invalid array size");
+		str = str+ 	"UPDATE in_inv SET"+
+					"\nprism_cores="+itemAmounts[0]+","+
+					"\nprism_orbs="+itemAmounts[1]+","+
+					"\nprism_gems="+itemAmounts[2]+","+
+					"\nprism_stones="+itemAmounts[3]+","+
+					"\nfire_cores="+itemAmounts[4]+","+
+					"\nfire_orbs="+itemAmounts[5]+","+
+					"\nfire_gems="+itemAmounts[6]+","+
+					"\nfire_stones="+itemAmounts[7]+","+
+					"\nwater_cores="+itemAmounts[8]+","+
+					"\nwater_orbs="+itemAmounts[9]+","+
+					"\nwater_gems="+itemAmounts[10]+","+
+					"\nwater_stones="+itemAmounts[11]+","+
+					"\nforest_cores="+itemAmounts[12]+","+
+					"\nforest_orbs="+itemAmounts[13]+","+
+					"\nforest_gems="+itemAmounts[14]+","+
+					"\nforest_stones="+itemAmounts[15]+","+
+					"\nlight_cores="+itemAmounts[16]+","+
+					"\nlight_orbs="+itemAmounts[17]+","+
+					"\nlight_gems="+itemAmounts[18]+","+
+					"\nlight_stones="+itemAmounts[19]+","+
+					"\ndark_cores="+itemAmounts[20]+","+
+					"\ndark_orbs="+itemAmounts[21]+","+
+					"\ndark_gems="+itemAmounts[22]+","+
+					"\ndark_stones="+itemAmounts[23]+","+
+					"\nvoid_cores="+itemAmounts[24]+","+
+					"\nvoid_orbs="+itemAmounts[25]+","+
+					"\nvoid_gems="+itemAmounts[26]+","+
+					"\nvoid_stones="+itemAmounts[27]+","+
+					"\ngrimoires="+itemAmounts[28]+","+
+					"\ncodexes="+itemAmounts[29]+","+
+					"\nscrolls="+itemAmounts[30]+","+
+					"\nxp="+itemAmounts[31]+","+
+					"\nheart_sand_large="+itemAmounts[32]+","+
+					"\nheart_sand_small="+itemAmounts[33]+";\n";
+	}
+	
+	public void updateKiokuLevels(int kioku_id, int mg, int book, int xp, int hrt, int asc)
+	{
+		String update = 
+		"UPDATE kiokus SET"+
+		"\nmagic_level ="+mg+","+
+		"\nskill_level ="+book+","+
+		"\nexperience_level ="+xp+","+
+		"\nheart_phial_level ="+hrt+","+
+		"\nascension ="+asc+
+		"\nWHERE id="+kioku_id+";";
+		
+		str= str+update;
+	}
+	public void updateKiokuLevels(String name, int mg, int book, int xp, int hrt, int asc)
+	{
+		if (!name.matches("[\\w\\s]+"))
+		{
+			IO.println("invalid name");
+			return;
+		}
+		String update = 
+		"UPDATE kiokus SET"+
+		"\nmagic_level ="+mg+","+
+		"\nskill_level ="+book+","+
+		"\nexperience_level ="+xp+","+
+		"\nheart_phial_level ="+hrt+","+
+		"\nascension ="+asc+
+		"\nWHERE id=("+
+			"\n\tSELECT kioku_id FROM("+ 
+				"\n\t\tSELECT id as kioku_id"+
+				"\n\t\tFROM kiokus as temp"+ 
+				"\n\t\tWHERE temp.kioku_name =\""+name.trim()+"\""+
+				"\n\t\t) as temp_table"+
+			"\n\t);";
+		//So this all is messy. appearently UPDATE doesn't like subqueries or WITH statements that mess with the same table as it.
+		//looked at https://www.baeldung.com/sql/subquery-update-rows to find a solution to this.
+		str= str+update;
+	}
+	//query methods
+	
+	public void getKioku()
+	{
+		String query =
+		"SELECT kiokus.kioku_name, name, source, role, element, magic_level, skill_level, experience_level, heart_phial_level, ascension"+
+		"\nFROM kiokus"+
+		"\nINNER JOIN magical_girl_table on magical_girl_id = magical_girl_table.id"+
+		"\nINNER JOIN source_table on  source_id = source_table.id"+
+		"\nINNER JOIN roles_table on role_id = roles_table.id"+
+		"\nINNER JOIN elements_table on element_id = elements_table.id;";
+		
+		str = str+query;
+	}
+	private void getTotalCost() //unfinished
+	{}
+	private void getTotalImportance()//unfinished, can't be done without inventory updated.
+	{}
+	private void getAttainableCost(int playerLvl)//unfinished
+	{}
+	private void getAttainableImportance(int playerLvl)//unfinished, can't be done without inventory updated.
+	{}
+	private void getAvgImportance(int playerLvl)//unfinished, can't be done without inventory updated.
 	{}
 	
 	//file methods
 	
-	private void createFile()
+	public void createFile()
 	{
+		if(createsDatabase)
+			str = "create database exedradata;\nuse exedradata;\n\n"+str;
+		else
+			str = "use exedradata;\n\n"+str;
 		StringToSQL.createSQL("ExedraSQL", str);
 	}
 	
-	private void clearFile()
+	public void clearFile()
 	{
 		init();
 	}
