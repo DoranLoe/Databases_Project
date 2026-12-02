@@ -25,7 +25,8 @@ public class DatabaseProject {
 		//test.addKioku("LowLvFire", "Felicia Mitsuki", 1, 1);
 		//test.updateKiokuLevels("Ultra Great Big Hammer", 130,10,143,24,5);
 		//test.getKioku();
-		test.getPerGirlCost();
+		//test.getPerGirlCost();
+		test.getTotalCost();
 		test.createFile();
 	}
 	
@@ -252,7 +253,7 @@ public class DatabaseProject {
 			
 		str = temp+"\n"+str;
 	}
-	private void createInInvTable()
+	private void createInInvTable()// consider reordering in_inv to match total cost.
 	{
 		String temp = 
 			"CREATE TABLE IF NOT EXISTS in_inv ("+
@@ -578,7 +579,7 @@ public class DatabaseProject {
 	}
 	
 	//add and update methods
-	public void addKioku(String name, int mgID, int role, int element) // looked at https://www.w3schools.com/sql/sql_dates.asp to remember how dates work
+	public void addKioku(String name, int mgID, int role, int element) // looked at https://www.w3schools.com/sql/sql_dates.asp to remember how dates work, only to decide not to use them.
 	{
 		str = str+ "\n#adding a new kioku by id\n";
 		if (!name.matches("[\\w\\s]+")) // ensuring no injection by only allowing letters and spaces.
@@ -751,11 +752,11 @@ public class DatabaseProject {
 		
 		str = str+query;
 	}
-	private void getPerGirlCost()
+	public void getPerGirlCost()
 	{
 		str = str+ "\n#total cost per girl\n";
 		String query =
-		"WITH mg_cost AS("+
+		"\nWITH mg_cost AS("+
 			"\n\tSELECT kiokus.id,"+ 
 				"\n\t\tSUM(prism_cores) AS prism_cores,"+
 				"\n\t\tSUM(prism_orbs)AS prism_orbs,"+
@@ -806,10 +807,19 @@ public class DatabaseProject {
 			"\n\tmagical_girl_table.name,"+
 			"\n\telements_table.element,"+
 			"\n\troles_table.role,"+
-			"\n\tmg_cost.*,"+
-			"\n\tbook_cost.*,"+
-			"\n\txp_cost.*,"+
-			"\n\theart_cost.*"+
+			"\n\tmg_cost.prism_cores AS prism_cores,"+
+			"\n\tmg_cost.prism_orbs AS prism_orbs,"+
+			"\n\tmg_cost.prism_gems AS prism_gems,"+
+			"\n\tmg_cost.prism_stones AS prism_stones,"+
+			"\n\tmg_cost.elemental_cores AS elemental_cores,"+
+			"\n\tmg_cost.elemental_orbs AS elemental_orbs,"+
+			"\n\tmg_cost.elemental_gems AS elemental_gems,"+
+			"\n\tmg_cost.elemental_stones AS elemental_stones,"+
+			"\n\tbook_cost.grimoires AS grimoires,"+
+			"\n\tbook_cost.codexes AS codexes,"+
+			"\n\tbook_cost.scrolls AS scrolls,"+
+			"\n\txp_cost.xp AS xp,"+
+			"\n\theart_cost.heart_sand"+
 		"\nFROM kiokus"+
 		"\nINNER JOIN magical_girl_table ON magical_girl_table.id = kiokus.magical_girl_id"+
 		"\nINNER JOIN elements_table ON elements_table.id = kiokus.element_id"+
@@ -821,8 +831,49 @@ public class DatabaseProject {
 		
 		str = str+query;
 	}
-	private void getTotalCost() //unfinished
-	{}
+	public void getTotalCost()
+	{
+		str= str+"\n#getting total cost to level all kioku to max\n";
+		str = str+"\nWITH per_girl_cost AS(";
+		getPerGirlCost();
+		str = str+
+			"\n)"+
+			"\nSELECT "+
+				"\n\t(SUM(prism_cores))AS prism_cores,"+
+				"\n\t(SUM(prism_orbs))AS prism_orbs,"+
+				"\n\t(SUM(prism_gems))AS prism_gems,"+
+				"\n\t(SUM(prism_stones))AS prism_stones,"+
+				"\n\t(SELECT SUM(elemental_cores) FROM per_girl_cost WHERE element =\"fire\") AS fire_cores,"+
+				"\n\t(SELECT SUM(elemental_cores) FROM per_girl_cost WHERE element =\"water\")AS water_cores,"+
+				"\n\t(SELECT SUM(elemental_cores) FROM per_girl_cost WHERE element =\"forest\")AS forest_cores,"+
+				"\n\t(SELECT SUM(elemental_cores) FROM per_girl_cost WHERE element =\"light\")AS light_cores,"+
+				"\n\t(SELECT SUM(elemental_cores) FROM per_girl_cost WHERE element =\"dark\")AS dark_cores,"+
+				"\n\t(SELECT SUM(elemental_cores) FROM per_girl_cost WHERE element =\"void\")AS void_cores,"+
+				"\n\t(SELECT SUM(elemental_orbs) FROM per_girl_cost WHERE element =\"fire\") AS fire_orbs,"+
+				"\n\t(SELECT SUM(elemental_orbs) FROM per_girl_cost WHERE element =\"water\")AS water_orbs,"+
+				"\n\t(SELECT SUM(elemental_orbs) FROM per_girl_cost WHERE element =\"forest\")AS forest_orbs,"+
+				"\n\t(SELECT SUM(elemental_orbs) FROM per_girl_cost WHERE element =\"light\")AS light_orbs,"+
+				"\n\t(SELECT SUM(elemental_orbs) FROM per_girl_cost WHERE element =\"dark\")AS dark_orbs,"+
+				"\n\t(SELECT SUM(elemental_orbs) FROM per_girl_cost WHERE element =\"void\")AS void_orbs,"+
+				"\n\t(SELECT SUM(elemental_gems) FROM per_girl_cost WHERE element =\"fire\") AS fire_gems,"+
+				"\n\t(SELECT SUM(elemental_gems) FROM per_girl_cost WHERE element =\"water\")AS water_gems,"+
+				"\n\t(SELECT SUM(elemental_gems) FROM per_girl_cost WHERE element =\"forest\")AS forest_gems,"+
+				"\n\t(SELECT SUM(elemental_gems) FROM per_girl_cost WHERE element =\"light\")AS light_gems,"+
+				"\n\t(SELECT SUM(elemental_gems) FROM per_girl_cost WHERE element =\"dark\")AS dark_gems,"+
+				"\n\t(SELECT SUM(elemental_gems) FROM per_girl_cost WHERE element =\"void\")AS void_gems,"+
+				"\n\t(SELECT SUM(elemental_stones) FROM per_girl_cost WHERE element =\"fire\") AS fire_stones,"+
+				"\n\t(SELECT SUM(elemental_stones) FROM per_girl_cost WHERE element =\"water\")AS water_stones,"+
+				"\n\t(SELECT SUM(elemental_stones) FROM per_girl_cost WHERE element =\"forest\")AS forest_stones,"+
+				"\n\t(SELECT SUM(elemental_stones) FROM per_girl_cost WHERE element =\"light\")AS light_stones,"+
+				"\n\t(SELECT SUM(elemental_stones) FROM per_girl_cost WHERE element =\"dark\")AS dark_stones,"+
+				"\n\t(SELECT SUM(elemental_stones) FROM per_girl_cost WHERE element =\"void\")AS void_stones,"+
+				"\n\t(SUM(grimoires))AS grimoires,"+
+				"\n\t(SUM(codexes))AS codexes,"+
+				"\n\t(SUM(scrolls))AS scrolls,"+
+				"\n\t(SUM(xp))AS xp,"+
+				"\n\t(SUM(heart_sand))AS heart_sand"+
+			"\nFROM per_girl_cost;";
+	}
 	private void getTotalImportance()//unfinished, can't be done without inventory updated.
 	{}
 	
