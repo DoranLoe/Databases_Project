@@ -10,19 +10,22 @@
 
 
 public class DatabaseProject {
-	private String str;// string will serve as the contents of our file prior to the file's creation which is handled in a different class.
+	private String str="\n";// string will serve as the contents of our file prior to the file's creation which is handled in a different class.
 	private boolean addsTables, fillsUpgradeTables, fillsTextTables, createsDatabase;
 	
 	public static void main (String[] args) {
 		IO.println("Testing Time!");
 		DatabaseProject test = new DatabaseProject();
-		//test.init();
+		test.init();
 		//test.createTables();
 		//test.fillUpgradeTables();
 		//test.fillTextTables();
-		test.addMagicalGirl("Felicia Mitsuki", "magia record");
-		test.addKioku("Ultra Great Big Hammer", "Felicia Mitsuki", 4, 5);
-		test.updateKiokuLevels("Ultra Great Big Hammer", 130,10,143,24,5);
+		//test.addMagicalGirl("Felicia Mitsuki", "magia record");
+		//test.addKioku("Ultra Great Big Hammer", "Felicia Mitsuki", 4, 5);
+		//test.addKioku("LowLvFire", "Felicia Mitsuki", 1, 1);
+		//test.updateKiokuLevels("Ultra Great Big Hammer", 130,10,143,24,5);
+		//test.getKioku();
+		test.getPerGirlCost();
 		test.createFile();
 	}
 	
@@ -45,6 +48,7 @@ public class DatabaseProject {
 		if (addsTables)
 			return;
 		addsTables = true;
+		str = str+ "\n#creating every table in the database\n";
 		String temp ="";
 		
 		createKiokuTable();
@@ -195,6 +199,7 @@ public class DatabaseProject {
 	{
 		createsDatabase = true; // when file gets made, it will add "use exedradata" at the top, unless this is true, then it will create database exedradata, then use it.
 		init();
+		str = str+ "\n#creating the entire whole database\n";
 		createTables();
 		fillUpgradeTables();
 		fillTextTables();
@@ -295,6 +300,8 @@ public class DatabaseProject {
 		if(fillsUpgradeTables)
 			return;
 		fillsUpgradeTables = true;
+		
+		str = str+ "\n#filling out the various upgrade tables\n";
 		//we don't need to do this more than once.
 		// infact, this should really just be called from createTables()
 		
@@ -333,9 +340,9 @@ public class DatabaseProject {
 					cdx+","+
 					gmr+");\n";
 			str = str+ temp;
-			str = str+"INSERT INTO book_lvl (scrolls, codexes, grimoires)VALUES("+
-					"0,0,0);\n";//empty entry at end since at max level, you don't need anymore materials,
 		}
+		str = str+"INSERT INTO book_lvl (scrolls, codexes, grimoires)VALUES("+
+					"0,0,0);\n";//empty entry at end since at max level, you don't need anymore materials,
 		
 		
 		//fillout the xp_lvl table
@@ -537,6 +544,8 @@ public class DatabaseProject {
 			return;
 		fillsTextTables=true;
 		
+		str = str+ "\n#filling out the text tables\n";
+		
 		// Okay, we need to fill the sources table, the elements table, and the roles table.
 		
 		//first lets do elements, there's only six
@@ -571,6 +580,7 @@ public class DatabaseProject {
 	//add and update methods
 	public void addKioku(String name, int mgID, int role, int element) // looked at https://www.w3schools.com/sql/sql_dates.asp to remember how dates work
 	{
+		str = str+ "\n#adding a new kioku by id\n";
 		if (!name.matches("[\\w\\s]+")) // ensuring no injection by only allowing letters and spaces.
 		{
 			IO.println("Invalid Name");
@@ -594,6 +604,7 @@ public class DatabaseProject {
 	}
 	public void addKioku(String name, String mgName, int role, int element) // alternative version using the magical girl names instead of id since their id may not be readily available
 	{
+		str = str+ "\n#adding a new kioku by name\n";
 		if (!name.matches("[\\w\\s]+")) // ensuring no injection by only allowing letters and spaces.
 		{
 			IO.println("Invalid Name");
@@ -618,6 +629,7 @@ public class DatabaseProject {
 	
 	public void addMagicalGirl(String name, int sourceID)
 	{
+		str = str+ "\n#adding a magical girl\n";
 		if (!name.matches("[\\w\\s]+")) // ensuring no injection by only allowing letters and spaces.
 		{
 			IO.println("Invalid Name");
@@ -644,6 +656,7 @@ public class DatabaseProject {
 	
 	public void updateInventory(int[] itemAmounts)//consider doing more
 	{
+		str = str+ "\n#updating inventory\n";
 		if (itemAmounts.length!= 34)
 			throw new IllegalArgumentException("invalid array size");
 		str = str+ 	"UPDATE in_inv SET"+
@@ -685,6 +698,7 @@ public class DatabaseProject {
 	
 	public void updateKiokuLevels(int kioku_id, int mg, int book, int xp, int hrt, int asc)
 	{
+		str = str+ "\n#updating the levels of a kioku by id\n";
 		String update = 
 		"UPDATE kiokus SET"+
 		"\nmagic_level ="+mg+","+
@@ -698,6 +712,7 @@ public class DatabaseProject {
 	}
 	public void updateKiokuLevels(String name, int mg, int book, int xp, int hrt, int asc)
 	{
+		str = str+ "\n#updating the levels of a kioku by name\n";
 		if (!name.matches("[\\w\\s]+"))
 		{
 			IO.println("invalid name");
@@ -725,6 +740,7 @@ public class DatabaseProject {
 	
 	public void getKioku()
 	{
+		str = str+ "\n#data for all kiokus\n";
 		String query =
 		"SELECT kiokus.kioku_name, name, source, role, element, magic_level, skill_level, experience_level, heart_phial_level, ascension"+
 		"\nFROM kiokus"+
@@ -735,16 +751,89 @@ public class DatabaseProject {
 		
 		str = str+query;
 	}
+	private void getPerGirlCost()
+	{
+		str = str+ "\n#total cost per girl\n";
+		String query =
+		"WITH mg_cost AS("+
+			"\n\tSELECT kiokus.id,"+ 
+				"\n\t\tSUM(prism_cores) AS prism_cores,"+
+				"\n\t\tSUM(prism_orbs)AS prism_orbs,"+
+				"\n\t\tSUM(prism_gems)AS prism_gems,"+
+				"\n\t\tSUM(prism_stones)AS prism_stones,"+
+				"\n\t\tSUM(elemental_cores)AS elemental_cores,"+
+				"\n\t\tSUM(elemental_orbs)AS elemental_orbs,"+
+				"\n\t\tSUM(elemental_gems)AS elemental_gems,"+
+				"\n\t\tSUM(elemental_stones)AS elemental_stones"+
+			"\n\tFROM kiokus"+
+			"\n\tINNER JOIN"+
+				"\n\t\tmagical_girl_table ON magical_girl_table.id = kiokus.magical_girl_id"+
+			"\n\tINNER JOIN "+
+				"\n\t\tmg_lvl ON mg_lvl.id >= magic_level #AND mg_lvl.id <=130 good to know"+
+			"\n\tGROUP BY kiokus.id"+
+		"\n), book_cost AS("+
+			"\n\tSELECT kiokus.id,"+ 
+				"\n\t\tSUM(grimoires) AS grimoires,"+
+				"\n\t\tSUM(codexes) AS codexes,"+
+				"\n\t\tSUM(scrolls) AS scrolls"+
+			"\n\tFROM kiokus"+
+			"\n\tINNER JOIN"+
+				"\n\t\tmagical_girl_table ON magical_girl_table.id = kiokus.magical_girl_id"+
+			"\n\tINNER JOIN "+
+				"\n\t\tbook_lvl ON book_lvl.id >= skill_level"+
+			"\n\tGROUP BY kiokus.id"+
+		"\n), xp_cost AS("+
+			"\n\tSELECT kiokus.id, "+
+				"\n\t\tSUM(xp_needed) AS xp"+
+			"\n\tFROM kiokus"+
+			"\n\tINNER JOIN"+
+				"\n\t\tmagical_girl_table ON magical_girl_table.id = kiokus.magical_girl_id"+
+			"\n\tINNER JOIN "+
+				"\n\t\txp_lvl ON xp_lvl.id >= experience_level"+
+			"\n\tGROUP BY kiokus.id"+
+		"\n), heart_cost AS("+
+			"\n\tSELECT kiokus.id, "+
+				"\n\t\tSUM(hs_needed) AS heart_sand"+
+			"\n\tFROM kiokus"+
+			"\n\tINNER JOIN"+
+				"\n\t\tmagical_girl_table ON magical_girl_table.id = kiokus.magical_girl_id"+
+			"\n\tINNER JOIN "+
+				"\n\t\thrt_lvl ON hrt_lvl.id >= heart_phial_level"+
+			"\n\tGROUP BY kiokus.id"+
+		"\n)"+
+		"\nSELECT kiokus.id, "+
+			"\n\tkioku_name, "+
+			"\n\tmagical_girl_table.name,"+
+			"\n\telements_table.element,"+
+			"\n\troles_table.role,"+
+			"\n\tmg_cost.*,"+
+			"\n\tbook_cost.*,"+
+			"\n\txp_cost.*,"+
+			"\n\theart_cost.*"+
+		"\nFROM kiokus"+
+		"\nINNER JOIN magical_girl_table ON magical_girl_table.id = kiokus.magical_girl_id"+
+		"\nINNER JOIN elements_table ON elements_table.id = kiokus.element_id"+
+		"\nINNER JOIN roles_table ON roles_table.id = kiokus.role_id"+
+		"\nINNER JOIN mg_cost ON mg_cost.id = kiokus.id"+
+		"\nINNER JOIN book_cost ON book_cost.id = kiokus.id"+
+		"\nINNER JOIN xp_cost ON xp_cost.id = kiokus.id"+
+		"\nINNER JOIN heart_cost ON heart_cost.id = kiokus.id";
+		
+		str = str+query;
+	}
 	private void getTotalCost() //unfinished
 	{}
 	private void getTotalImportance()//unfinished, can't be done without inventory updated.
 	{}
-	private void getAttainableCost(int playerLvl)//unfinished
+	
+	/* Sometimes you need to accept you cant do everything and narrow your scope.
+	private void getAttainableCost(int playerLvl)//removed from project
 	{}
-	private void getAttainableImportance(int playerLvl)//unfinished, can't be done without inventory updated.
+	private void getAttainableImportance(int playerLvl)//removed from project
 	{}
-	private void getAvgImportance(int playerLvl)//unfinished, can't be done without inventory updated.
+	private void getAvgImportance(int playerLvl)//removed from project
 	{}
+	*/
 	
 	//file methods
 	
