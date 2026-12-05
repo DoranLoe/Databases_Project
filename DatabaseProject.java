@@ -245,7 +245,7 @@ public class DatabaseProject {
 			
 		str = temp+"\n"+str;
 	}
-	private void createInInvTable()// consider reordering in_inv to match total cost.
+	private void createInInvTable()
 	{
 		String temp = 
 			"CREATE TABLE IF NOT EXISTS in_inv ("+
