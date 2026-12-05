@@ -934,7 +934,7 @@ public class DatabaseProject {
 			"\nInner join in_inv ON in_inv.id = total_cost.id";// again, no semicolon so it can be used in get importance
 	}
 	
-	private void getImportance()//unpivoted and ordered
+	public void getImportance()//unpivoted and ordered
 	{
 		str = str+"\nWITH importance_row AS(\n";
 		getTotalImportance();
