@@ -17,16 +17,7 @@ public class DatabaseProject {
 		IO.println("Testing Time!");
 		DatabaseProject test = new DatabaseProject();
 		test.init();
-		//test.createTables();
-		//test.fillUpgradeTables();
-		//test.fillTextTables();
-		//test.addMagicalGirl("Felicia Mitsuki", "magia record");
-		//test.addKioku("Ultra Great Big Hammer", "Felicia Mitsuki", 4, 5);
-		//test.addKioku("LowLvFire", "Felicia Mitsuki", 1, 1);
-		//test.updateKiokuLevels("Ultra Great Big Hammer", 130,10,143,24,5);
-		//test.getKioku();
-		//test.getPerGirlCost();
-		test.getImportance();
+		test.createDatabase();
 		test.createFile();
 	}
 	
@@ -49,7 +40,6 @@ public class DatabaseProject {
 		if (addsTables)
 			return;
 		addsTables = true;
-		str = str+ "\n#creating every table in the database\n";
 		String temp ="";
 		
 		createKiokuTable();
@@ -194,14 +184,16 @@ public class DatabaseProject {
 			"\n);\n";
 		
 		str = temp+"\n"+str;
+		
+		str = "\n#creating every table in the database\n"+str;
 	}
 	
 	public void createDatabase()
 	{
-		createsDatabase = true; // when file gets made, it will add "use exedradata" at the top, unless this is true, then it will create database exedradata, then use it.
 		init();
-		str = str+ "\n#creating the entire whole database\n";
+		createsDatabase = true; // when file gets made, it will add "use exedradata" at the top, unless this is true, then it will create database exedradata, then use it.
 		createTables();
+		str = "\n#creating the entire whole database\n"+str;
 		fillUpgradeTables();
 		fillTextTables();
 	}
