@@ -26,7 +26,7 @@ public class DatabaseProject {
 		//test.updateKiokuLevels("Ultra Great Big Hammer", 130,10,143,24,5);
 		//test.getKioku();
 		//test.getPerGirlCost();
-		test.getTotalCost();
+		test.getImportance();
 		test.createFile();
 	}
 	
@@ -308,11 +308,15 @@ public class DatabaseProject {
 		
 		fillmg_table(); //trust me this needs to be a seperate method
 		
+		//not actually an upgrade table, but this needs initialized
+		str = str+"\nINSERT INTO in_inv VALUES (1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);\n";
+		
 		//fillout the book_lvl table
 		// thankfully this only has 10 levels.
 		// treats all kioku as 5* because That would mean putting more data in the kioku table and making more tables here.
 		// most are 5* anyways so no big loss.
 		String temp = "";
+		
 		
 		for (int i=1; i<10;i++)
 		{
@@ -839,6 +843,7 @@ public class DatabaseProject {
 		str = str+
 			"\n)"+
 			"\nSELECT "+
+				"\n\tmin(id) as id,"+
 				"\n\t(SUM(prism_cores))AS prism_cores,"+
 				"\n\t(SUM(prism_orbs))AS prism_orbs,"+
 				"\n\t(SUM(prism_gems))AS prism_gems,"+
@@ -872,10 +877,116 @@ public class DatabaseProject {
 				"\n\t(SUM(scrolls))AS scrolls,"+
 				"\n\t(SUM(xp))AS xp,"+
 				"\n\t(SUM(heart_sand))AS heart_sand"+
-			"\nFROM per_girl_cost;";
+			"\nFROM per_girl_cost";// no semicolon so it can be put in total importance
 	}
-	private void getTotalImportance()//unfinished, can't be done without inventory updated.
-	{}
+	private void getTotalImportance()//finished, used for getImportance
+	{
+		str = str+"\n#getting importance of getting each material\n";
+		str = str+"WITH total_cost AS(\n";
+		getTotalCost();
+		str=str+"\n)"+
+			"\nSELECT"+
+				"\n\t1 as id,"+
+				"\n\t#prism"+
+				"\n\tround(total_cost.prism_cores/(in_inv.prism_cores+1),2) as prism_cores,"+
+				"\n\tround(total_cost.prism_orbs/(in_inv.prism_orbs+1),2) as prism_orbs,"+
+				"\n\tround(total_cost.prism_gems/(in_inv.prism_gems+1),2) as prism_gems,"+
+				"\n\tround(total_cost.prism_stones/(in_inv.prism_stones+1),2) as prism_stones,"+
+				"\n\t#fire"+
+				"\n\tround(total_cost.fire_cores/(in_inv.fire_cores+1),2) as fire_cores,"+
+				"\n\tround(total_cost.fire_orbs/(in_inv.fire_orbs+1),2) as fire_orbs,"+
+				"\n\tround(total_cost.fire_gems/(in_inv.fire_gems+1),2) as fire_gems,"+
+				"\n\tround(total_cost.fire_stones/(in_inv.fire_stones+1),2) as fire_stones,"+
+				"\n\t#water"+
+				"\n\tround(total_cost.water_cores/(in_inv.water_cores+1),2) as water_cores,"+
+				"\n\tround(total_cost.water_orbs/(in_inv.water_orbs+1),2) as water_orbs,"+
+				"\n\tround(total_cost.water_gems/(in_inv.water_gems+1),2) as water_gems,"+
+				"\n\tround(total_cost.water_stones/(in_inv.water_stones+1),2) as water_stones,"+
+				"\n\t#forest"+
+				"\n\tround(total_cost.forest_cores/(in_inv.forest_cores+1),2) as forest_cores,"+
+				"\n\tround(total_cost.forest_orbs/(in_inv.forest_orbs+1),2) as forest_orbs,"+
+				"\n\tround(total_cost.forest_gems/(in_inv.forest_gems+1),2) as forest_gems,"+
+				"\n\tround(total_cost.forest_stones/(in_inv.forest_stones+1),2) as forest_stones,"+
+				"\n\t#light"+
+				"\n\tround(total_cost.light_cores/(in_inv.light_cores+1),2) as light_cores,"+
+				"\n\tround(total_cost.light_orbs/(in_inv.light_orbs+1),2) as light_orbs,"+
+				"\n\tround(total_cost.light_gems/(in_inv.light_gems+1),2) as light_gems,"+
+				"\n\tround(total_cost.light_stones/(in_inv.light_stones+1),2) as light_stones,"+
+				"\n\t#dark"+
+				"\n\tround(total_cost.dark_cores/(in_inv.dark_cores+1),2) as dark_cores,"+
+				"\n\tround(total_cost.dark_orbs/(in_inv.dark_orbs+1),2) as dark_orbs,"+
+				"\n\tround(total_cost.dark_gems/(in_inv.dark_gems+1),2) as dark_gems,"+
+				"\n\tround(total_cost.dark_stones/(in_inv.dark_stones+1),2) as dark_stones,"+
+				"\n\t#void"+
+				"\n\tround(total_cost.void_cores/(in_inv.void_cores+1),2) as void_cores,"+
+				"\n\tround(total_cost.void_orbs/(in_inv.void_orbs+1),2) as void_orbs,"+
+				"\n\tround(total_cost.void_gems/(in_inv.void_gems+1),2) as void_gems,"+
+				"\n\tround(total_cost.void_stones/(in_inv.void_stones+1),2) as void_stones,"+
+				"\n\t#books"+
+				"\n\tround(total_cost.grimoires/(in_inv.grimoires+1),2) as grimoires,"+
+				"\n\tround(total_cost.codexes/(in_inv.codexes+1),2) as codexes,"+
+				"\n\tround(total_cost.scrolls/(in_inv.scrolls+1),2) as scrolls,"+
+				"\n\t#xp"+
+				"\n\tround(total_cost.xp/(in_inv.xp+1),2) as xp,"+
+				"\n\t#heart sand"+
+				"\n\tround(total_cost.heart_sand/(in_inv.heart_sand_large*10000+in_inv.heart_sand_small*100+1),2) as heart_sand"+
+			"\nFROM total_cost"+
+			"\nInner join in_inv ON in_inv.id = total_cost.id";// again, no semicolon so it can be used in get importance
+	}
+	
+	private void getImportance()//unpivoted and ordered
+	{
+		str = str+"\nWITH importance_row AS(\n";
+		getTotalImportance();
+		str = str+
+			"\n)# this next section is just to unpivot and order the data."+
+			"\nSELECT x.* #used https://stackoverflow.com/questions/15184381/mysql-how-to-unpivot-columns-to-rows to learn how to unpivot"+
+			"\nFROM importance_row"+
+			"\ncross join lateral (values"+
+				"\n\trow(\"prism_cores\",prism_cores),"+
+				"\n\trow(\"prism_orbs\",prism_orbs),"+
+				"\n\trow(\"prism_gems\",prism_gems),"+
+				"\n\trow(\"prism_stones\",prism_stones),"+
+				"\n\t#fire"+
+				"\n\trow(\"fire_cores\",fire_cores),"+
+				"\n\trow(\"fire_orbs\",fire_orbs),"+
+				"\n\trow(\"fire_gems\",fire_gems),"+
+				"\n\trow(\"fire_stones\",fire_stones),"+
+				"\n\t#water"+
+				"\n\trow(\"water_cores\",water_cores),"+
+				"\n\trow(\"water_orbs\",water_orbs),"+
+				"\n\trow(\"water_gems\",water_gems),"+
+				"\n\trow(\"water_stones\",water_stones),"+
+				"\n\t#forest"+
+				"\n\trow(\"forest_cores\",forest_cores),"+
+				"\n\trow(\"forest_orbs\",forest_orbs),"+
+				"\n\trow(\"forest_gems\",forest_gems),"+
+				"\n\trow(\"forest_stones\",forest_stones),"+
+				"\n\t#light"+
+				"\n\trow(\"light_cores\",light_cores),"+
+				"\n\trow(\"light_orbs\",light_orbs),"+
+				"\n\trow(\"light_gems\",light_gems),"+
+				"\n\trow(\"light_stones\",light_stones),"+
+				"\n\t#dark"+
+				"\n\trow(\"dark_cores\",dark_cores),"+
+				"\n\trow(\"dark_orbs\",dark_orbs),"+
+				"\n\trow(\"dark_gems\",dark_gems),"+
+				"\n\trow(\"dark_stones\",dark_stones),"+
+				"\n\t#void"+
+				"\n\trow(\"void_cores\",void_cores),"+
+				"\n\trow(\"void_orbs\",void_orbs),"+
+				"\n\trow(\"void_gems\",void_gems),"+
+				"\n\trow(\"void_stones\",void_stones),"+
+				"\n\t#books"+
+				"\n\trow(\"grimoires\",grimoires),"+
+				"\n\trow(\"codexes\",codexes),"+
+				"\n\trow(\"scrolls\",scrolls),"+
+				"\n\t#xp and heartsand"+
+				"\n\trow(\"xp\",xp),"+
+				"\n\trow(\"heart_sand\",heart_sand)"+
+			"\n) AS x(item,importance)"+
+			"\norder by importance desc";
+	}
 	
 	/* Sometimes you need to accept you cant do everything and narrow your scope.
 	private void getAttainableCost(int playerLvl)//removed from project
